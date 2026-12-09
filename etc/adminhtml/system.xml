@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="chatlab" translate="label" sortOrder="900">
+            <label>ChatLab</label>
+        </tab>
+        <section id="chatlab" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>AI Chatbot</label>
+            <tab>chatlab</tab>
+            <resource>ChatLab_Chatbot::config</resource>
+            <group id="widget" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Chat widget</label>
+                <comment><![CDATA[Shows your ChatLab chatbot on the storefront of this scope. Product search, Add to cart and order status come from the Magento connection in your ChatLab panel, see <a href="https://www.chatlab.com/help/integration-with-magento/" target="_blank" rel="noopener">Integration with Magento</a>.]]></comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="api_key" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Chatbot API key</label>
+                    <backend_model>ChatLab\Chatbot\Model\Config\Backend\ApiKey</backend_model>
+                    <comment><![CDATA[In <a href="https://app.chatlab.com" target="_blank" rel="noopener">app.chatlab.com</a> open your chatbot, go to Test &amp; Deploy and copy its API key.]]></comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

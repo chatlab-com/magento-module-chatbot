@@ -1,0 +1,16 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+/** @var \ChatLab\Chatbot\ViewModel\Widget $viewModel */
+$viewModel = $block->getData('view_model');
+if (!$viewModel->isActive()) {
+    return;
+}
+?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $viewModel->getConfigScript(), false) ?>
+<?= /* @noEscape */ $secureRenderer->renderTag(
+    'script',
+    ['id' => $viewModel->getApiKey(), 'src' => $viewModel->getScriptUrl(), 'defer' => 'defer'],
+    '',
+    false
+) ?>
