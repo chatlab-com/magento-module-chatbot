@@ -5,3 +5,4 @@
 "Chatbot API key","Chatbot API key"
 "ChatLab AI Chatbot","ChatLab AI Chatbot"
 "The Chatbot API key is not valid. Copy it from Test & Deploy of your chatbot in ChatLab.","The Chatbot API key is not valid. Copy it from Test & Deploy of your chatbot in ChatLab."
+"The customer token is not valid for this chat session.","The customer token is not valid for this chat session."

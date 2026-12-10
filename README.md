@@ -35,6 +35,7 @@ Product search, Add to cart and order status use the Magento connection in your 
 
 - Adds the ChatLab loader script to the `<head>` of storefront pages; nothing is added to the admin panel.
 - On a product page it describes the product shown (ID, SKU, name, final price, currency, URL) in `window.aichatbotPageContext`, so the chatbot knows what the customer is looking at.
+- Lets the chatbot recognise a signed-in customer: the page only says whether a customer is signed in (`window.aichatbotStoreCustomer`, read from Magento private content, so Full Page Cache stays on), the ChatLab script asks `chatlab/customer/token` for a token valid 15 minutes for its chat session, and ChatLab confirms it with `GET /V1/chatlab/customer/verify` through the Magento integration (Sales resource) to get the customer's ID, e-mail and name. Tokens are stored only as SHA-256 hashes in the `chatlab_customer_token` table.
 - Adds the ChatLab addresses to the Content Security Policy allowlist and renders its inline script with the CSP nonce.
 - Sends no data to ChatLab by itself and changes no products, customers or orders.
 

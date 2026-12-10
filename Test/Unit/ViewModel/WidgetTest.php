@@ -21,6 +21,10 @@ class WidgetTest extends TestCase
     private const API_KEY = '3a7cbe41-c0fc-473d-b276-133be8a99e11';
     private const SETTINGS = 'window.aichatbotApiKey="3a7cbe41-c0fc-473d-b276-133be8a99e11";'
         . 'window.aichatbotProviderId="f9e9c5e4-6d1a-4b8c-8d3f-3f9e9c5e46d1";';
+    private const STORE_CUSTOMER = 'window.aichatbotStoreCustomer={platform:"magento",'
+        . 'tokenUrl:"http://shop.test/chatlab/customer/token",get loggedIn(){try{'
+        . 'var c=JSON.parse(window.localStorage.getItem("mage-cache-storage")||"{}").customer;'
+        . 'return !!(c&&(c.firstname||c.fullname));}catch(e){return false;}}};';
 
     /**
      * @var ScopeConfigInterface&Stub
@@ -49,6 +53,10 @@ class WidgetTest extends TestCase
         $this->catalogHelper = $this->createStub(CatalogHelper::class);
         $store = $this->createStub(Store::class);
         $store->method('getCurrentCurrencyCode')->willReturn('USD');
+        $store->method('getUrl')->willReturnCallback(
+            static fn (string $route, array $params): string => ($params['_secure'] ? 'https' : 'http')
+                . '://shop.test/' . $route . $params['_direct']
+        );
         $storeManager = $this->createStub(StoreManagerInterface::class);
         $storeManager->method('getStore')->willReturn($store);
         $this->widget = new Widget($this->scopeConfig, $storeManager, $this->request, $this->catalogHelper);
@@ -80,7 +88,28 @@ class WidgetTest extends TestCase
         $this->configure(true, self::API_KEY);
         $this->request->method('getFullActionName')->willReturn('cms_index_index');
 
-        $this->assertSame(self::SETTINGS, $this->widget->getConfigScript());
+        $this->assertSame(self::SETTINGS . self::STORE_CUSTOMER, $this->widget->getConfigScript());
+    }
+
+    public function testTokenUrlFollowsSchemeOfPage(): void
+    {
+        $this->configure(true, self::API_KEY);
+        $this->request->method('isSecure')->willReturn(true);
+
+        $this->assertStringContainsString(
+            'tokenUrl:"https://shop.test/chatlab/customer/token"',
+            $this->widget->getConfigScript()
+        );
+    }
+
+    public function testSignedInStateIsReadInBrowserNotRenderedInCachedPage(): void
+    {
+        $this->configure(true, self::API_KEY);
+
+        $script = $this->widget->getConfigScript();
+
+        $this->assertStringContainsString('get loggedIn(){', $script);
+        $this->assertStringNotContainsString('loggedIn:', $script);
     }
 
     public function testScriptDescribesProductPage(): void
@@ -94,7 +123,7 @@ class WidgetTest extends TestCase
         $this->assertSame(
             self::SETTINGS . 'window.aichatbotPageContext={"type":"product","platform":"magento","productId":"1",'
             . '"sku":"24-MB01","name":"Joust Duffle Bag","price":"29.00","currency":"USD",'
-            . '"url":"https://shop.test/joust-duffle-bag.html"};',
+            . '"url":"https://shop.test/joust-duffle-bag.html"};' . self::STORE_CUSTOMER,
             $this->widget->getConfigScript()
         );
     }

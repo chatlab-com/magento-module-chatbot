@@ -21,6 +21,11 @@ class Widget implements ArgumentInterface
     private const PRODUCT_PAGE_ACTION = 'catalog_product_view';
     private const PAGE_CONTEXT_TYPE_PRODUCT = 'product';
     private const PLATFORM = 'magento';
+    private const CUSTOMER_TOKEN_PATH = 'chatlab/customer/token';
+    private const LOGGED_IN_GETTER = 'get loggedIn(){try{'
+        . 'var c=JSON.parse(window.localStorage.getItem("mage-cache-storage")||"{}").customer;'
+        . 'return !!(c&&(c.firstname||c.fullname));'
+        . '}catch(e){return false;}}';
     private const JSON_FLAGS = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
         | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
 
@@ -94,7 +99,7 @@ class Widget implements ArgumentInterface
     }
 
     /**
-     * Inline script with the widget settings and, on a product page, the product shown.
+     * Inline script with the widget settings, the store customer settings and, on a product page, the product shown.
      *
      * @return string
      */
@@ -106,7 +111,25 @@ class Widget implements ArgumentInterface
         if ($pageContext !== null) {
             $script .= 'window.aichatbotPageContext=' . json_encode($pageContext, self::JSON_FLAGS) . ';';
         }
-        return $script;
+        return $script . $this->getStoreCustomerScript();
+    }
+
+    /**
+     * Store customer settings; whether a customer is signed in is read in the browser, because the page is cached.
+     *
+     * @return string
+     */
+    private function getStoreCustomerScript(): string
+    {
+        $tokenUrl = $this->storeManager->getStore()->getUrl('', [
+            '_direct' => self::CUSTOMER_TOKEN_PATH,
+            '_secure' => $this->request->isSecure(),
+        ]);
+        return 'window.aichatbotStoreCustomer={'
+            . 'platform:' . json_encode(self::PLATFORM, self::JSON_FLAGS) . ','
+            . 'tokenUrl:' . json_encode((string) $tokenUrl, self::JSON_FLAGS) . ','
+            . self::LOGGED_IN_GETTER
+            . '};';
     }
 
     /**
